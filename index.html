@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PasCoba — Virtual Try-On for Small Fashion Sellers</title>
+<style>
+:root{--teal:#0d5c63;--teal2:#083f45;--cream:#faf6eb;--lime:#c4f05a;--ink:#17323a;--mut:#5c7378;--card:#fffdf6;--line:#e4dcc4}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--teal2),var(--teal) 60%,#12808a);color:var(--cream);padding:34px 20px 26px}
+.wrap{max-width:1120px;margin:auto}.logo{font-weight:900;letter-spacing:.5px;font-size:15px;text-transform:uppercase}
+.logo b{color:var(--lime)}h1{font-size:clamp(32px,6vw,58px);line-height:1.02;margin:10px 0 8px;font-weight:900;text-transform:uppercase}
+h1 span{color:var(--lime)}header p{max-width:640px;color:#dff0ee;margin:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pill{background:var(--cream);color:var(--teal2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+main{max-width:1120px;margin:auto;padding:22px 16px 60px;display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(8,63,69,.08)}
+h2{margin:0 0 4px;font-size:20px}.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr)}}
+.garment{border:2px solid var(--line);border-radius:14px;padding:8px;background:#fff;cursor:pointer;text-align:left}
+.garment img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:9px;background:var(--cream)}
+.garment.sel{border-color:var(--teal);outline:3px solid var(--lime)}.garment b{display:block;font-size:13px;margin-top:6px}
+.garment span{font-size:13px;color:var(--teal);font-weight:800}
+label{font-size:13px;font-weight:700;display:block;margin:12px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:14px 18px;font-weight:900;font-size:15px;cursor:pointer}
+.primary{background:var(--lime);color:var(--teal2);width:100%;margin-top:16px}.primary:disabled{opacity:.5}
+.ghost{background:#fff;border:2px solid var(--teal);color:var(--teal);width:100%;margin-top:10px}
+.stage{position:relative;background:linear-gradient(160deg,#eef6e9,#faf6eb);border:1px dashed #b9cdbd;border-radius:16px;min-height:430px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage img.main{max-width:100%;max-height:560px;display:block}
+.stage .empty{color:var(--mut);text-align:center;padding:30px}
+.badge{position:absolute;top:12px;left:12px;background:var(--teal2);color:var(--lime);font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px}
+.status{font-size:14px;margin-top:12px;padding:12px;border-radius:12px;background:#eef6e9;display:none}
+.status.err{background:#fdecec}.status.show{display:block}
+.consent{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--mut);margin-top:14px}.consent input{width:auto;margin-top:2px}
+.sizebox{background:var(--teal2);color:var(--cream);border-radius:14px;padding:14px;margin-top:14px}
+.sizebox b{color:var(--lime);font-size:22px}
+.looks{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.looks img{width:72px;height:90px;object-fit:cover;border-radius:10px;border:2px solid var(--line)}
+footer{max-width:1120px;margin:auto;padding:0 16px 40px;color:var(--mut);font-size:13px}
+</style></head><body>
+<header><div class="wrap"><div class="logo">Pas<b>Coba</b> · HackTheFashion Global'26</div>
+<h1>Try it on<br><span>before you buy</span></h1>
+<p>AI virtual try-on built for Indonesia's small fashion sellers who sell through WhatsApp catalogs. One photo, one garment, one confident order — fewer guesses, fewer returns.</p>
+<div class="pills"><span class="pill">Clothsy AI try-on API</span><span class="pill">WhatsApp ordering</span><span class="pill">Size guidance</span><span class="pill">Mobile-first</span></div>
+</div></header>
+<main>
+<section class="card"><h2>1 · Pick a garment</h2><p class="sub">Sample catalog of a small fashion store. Prices in Rupiah.</p>
+<div class="grid" id="catalog"></div>
+<h2 style="margin-top:22px">2 · Your size</h2><p class="sub">We recommend a size so the try-on matches what you will order.</p>
+<div class="row"><div><label>Height (cm)</label><input id="height" type="number" value="165"></div>
+<div><label>Weight (kg)</label><input id="weight" type="number" value="58"></div>
+<div><label>Preferred fit</label><select id="fit"><option>Regular</option><option>Slim</option><option>Oversized</option></select></div></div>
+<div class="sizebox">Recommended size <b id="recSize">M</b><div id="recWhy" style="font-size:13px;opacity:.9"></div></div>
+</section>
+<section class="card"><h2>3 · See yourself in it</h2><p class="sub">Upload a clear full-length photo of one adult. Your photo is only sent to the Clothsy AI try-on API to generate the result.</p>
+<div class="stage" id="stage"><div class="empty">Your try-on will appear here.<br>Upload a photo and tap “Generate my try-on”.</div></div>
+<label>Your photo (JPEG/PNG, max 4 MB)</label><input id="photo" type="file" accept="image/jpeg,image/png">
+<label class="consent"><input id="consent" type="checkbox"><span>I am an adult and I agree to my photo being processed by the Clothsy AI try-on API for this virtual try-on.</span></label>
+<button class="primary" id="go">Generate my try-on</button>
+<div class="status" id="status"></div>
+<label>Seller WhatsApp number (for ordering)</label><input id="wa" placeholder="62812xxxxxxx">
+<button class="ghost" id="order">Order this look on WhatsApp</button>
+<h2 style="margin-top:20px">My lookbook</h2><p class="sub">Saved looks stay on this device.</p><div class="looks" id="looks"></div>
+</section>
+</main>
+<footer>PasCoba · Track: E-Commerce Integration · AI-generated try-on results are labeled as such. Sample garments are original illustrations for the demo catalog. Built for HackTheFashion Global'26 on the Clothsy AI try-on API (server-side integration; the API key never reaches the browser).</footer>
+<script>
+const GARMENTS=[
+{id:"batik-shirt",name:"Batik Mega Mendung Shirt",price:189000,img:"garments/batik-shirt.png"},
+{id:"linen-dress",name:"Sage Linen Dress",price:249000,img:"garments/linen-dress.png"},
+{id:"denim-jacket",name:"Cropped Denim Jacket",price:279000,img:"garments/denim-jacket.png"},
+{id:"kebaya-top",name:"Modern Kebaya Top",price:219000,img:"garments/kebaya-top.png"},
+{id:"cargo-pants",name:"Sand Cargo Pants",price:199000,img:"garments/cargo-pants.png"},
+{id:"knit-sweater",name:"Cream Knit Sweater",price:229000,img:"garments/knit-sweater.png"}];
+let sel=GARMENTS[0],photoData=null,photoType=null,lastResult=null;
+const $=id=>document.getElementById(id),rp=n=>"Rp"+n.toLocaleString("id-ID");
+$("catalog").innerHTML=GARMENTS.map((g,i)=>`<button class="garment${i==0?" sel":""}" data-i="${i}"><img src="${g.img}" alt="${g.name}"><b>${g.name}</b><span>${rp(g.price)}</span></button>`).join("");
+document.querySelectorAll(".garment").forEach(b=>b.onclick=()=>{sel=GARMENTS[+b.dataset.i];document.querySelectorAll(".garment").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")});
+function recommend(){const h=+$("height").value||165,w=+$("weight").value||58,bmi=w/((h/100)**2);let s=bmi<18.5?"S":bmi<23?"M":bmi<27?"L":"XL";
+ if($("fit").value=="Oversized"&&s!="XL")s={S:"M",M:"L",L:"XL"}[s]; if($("fit").value=="Slim"&&s!="S")s={M:"S",L:"M",XL:"L"}[s];
+ $("recSize").textContent=s;$("recWhy").textContent=`Based on ${h} cm / ${w} kg (BMI ${bmi.toFixed(1)}) and a ${$("fit").value.toLowerCase()} fit. Between sizes? Size up for batik and linen, true to size for knits.`;return s}
+["height","weight","fit"].forEach(id=>$(id).oninput=recommend);recommend();
+$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>4*1024*1024){show("Photo is larger than 4 MB — please resize it.",1);return}
+ photoType=f.type;const r=new FileReader();r.onload=()=>{photoData=r.result;$("stage").innerHTML=`<span class="badge">YOUR PHOTO</span><img class="main" src="${photoData}">`};r.readAsDataURL(f)};
+function show(msg,err){const s=$("status");s.textContent=msg;s.className="status show"+(err?" err":"")}
+$("go").onclick=async()=>{if(!photoData)return show("Upload your photo first.",1);
+ if(!$("consent").checked)return show("Please tick the consent box — we only process photos with permission.",1);
+ $("go").disabled=true;show("Generating your try-on with Clothsy AI… this can take up to a minute.");
+ try{const res=await fetch("/api/tryon",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({photoBase64:photoData.split(",")[1],contentType:photoType,garmentPath:sel.img,title:sel.name,consent:true})});
+  const d=await res.json();
+  if(res.status==503&&d.code=="API_KEY_PENDING"){show("Demo preview mode: the Clothsy API key for this hackathon team is still being issued, so no AI result was generated yet. Your photo and the selected garment are shown side by side — the live integration is wired server-side and activates the moment the key arrives.");
+   $("stage").innerHTML=`<span class="badge">PREVIEW — API KEY PENDING</span><img class="main" src="${photoData}" style="max-width:52%"><img class="main" src="${sel.img}" style="max-width:48%">`;return}
+  if(!res.ok)throw new Error(d.error||"Try-on failed");
+  lastResult=d.resultUrl;$("stage").innerHTML=`<span class="badge">AI-GENERATED TRY-ON</span><img class="main" src="${d.resultUrl}">`;
+  show(`Done — ${sel.name}, size ${recommend()}. Save it to your lookbook or order on WhatsApp.`);
+  const looks=JSON.parse(localStorage.getItem("pascoba-looks")||"[]");looks.unshift(d.resultUrl);localStorage.setItem("pascoba-looks",JSON.stringify(looks.slice(0,12)));renderLooks();
+ }catch(e){show("Try-on failed: "+e.message,1)}finally{$("go").disabled=false}};
+function renderLooks(){const looks=JSON.parse(localStorage.getItem("pascoba-looks")||"[]");$("looks").innerHTML=looks.length?looks.map(u=>`<img src="${u}">`).join(""):'<span style="color:var(--mut);font-size:13px">No saved looks yet.</span>'}renderLooks();
+$("order").onclick=()=>{const num=$("wa").value.replace(/\D/g,"");if(!num)return show("Enter the seller's WhatsApp number first (with country code, e.g. 62812…).",1);
+ const msg=`Halo! Saya baru coba virtual try-on di PasCoba dan mau pesan: ${sel.name} (${rp(sel.price)}), ukuran ${recommend()}. Masih tersedia?`;
+ open(`https://wa.me/${num}?text=${encodeURIComponent(msg)}`,"_blank")};
+</script></body></html>
